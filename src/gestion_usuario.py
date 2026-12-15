@@ -34,7 +34,7 @@ def validar_datos(datos: object) -> bool:
     return True
 
 
-def cargar_json(nombre_fichero: str) -> dict[str, Any] | None:
+def cargar_json(fichero_origen: str) -> dict[str, Any] | None:
     """Carga y valida el contenido de un fichero JSON de usuarios.
 
     Args:
@@ -44,11 +44,11 @@ def cargar_json(nombre_fichero: str) -> dict[str, Any] | None:
         dict[str, Any] | None: Datos validados o `None` si no se pudieron cargar.
     """
     try:
-        ruta = Path(__file__).resolve().parent.parent / "assets" / nombre_fichero
+        ruta = Path(__file__).resolve().parent.parent / "assets" / fichero_origen
         with open(ruta, "r", encoding="utf-8") as archivo:
             datos = json.load(archivo)
     except FileNotFoundError:
-        print(f"*ERROR* El archivo '{nombre_fichero}' no existe.")
+        print(f"*ERROR* El archivo '{fichero_origen}' no existe.")
         return None
     except json.JSONDecodeError:
         print("*ERROR* El archivo JSON tiene un formato incorrecto.")
@@ -67,7 +67,7 @@ def cargar_json(nombre_fichero: str) -> dict[str, Any] | None:
     return datos
 
 
-def guardar_json(nombre_fichero: str, datos: dict[str, Any]) -> bool:
+def guardar_json(fichero_origen: str, datos: dict[str, Any]) -> bool:
     """Guarda los datos de usuarios como JSON legible.
 
     Args:
@@ -89,11 +89,11 @@ def guardar_json(nombre_fichero: str, datos: dict[str, Any]) -> bool:
         return False
 
     try:
-        ruta = Path(__file__).resolve().parent.parent / "assets" / nombre_fichero
+        ruta = Path(__file__).resolve().parent.parent / "assets" / fichero_origen
         with open(ruta, "w", encoding="utf-8") as archivo:
             archivo.write(contenido_json)
     except PermissionError:
-        print(f"*ERROR* No tienes permisos para escribir en '{nombre_fichero}'.")
+        print(f"*ERROR* No tienes permisos para escribir en '{fichero_origen}'.")
         return False
     except OSError as error:
         print(f"*ERROR* No se puede guardar el archivo: {error}")
@@ -173,14 +173,14 @@ def mostrar_datos(datos: dict[str, Any]):
         print("No hay usuarios para mostrar.")
         return
     
-    print("\n--- Listado de usuarios ---")
+    print("\n--- Contenido actual del JSON ---")
     for usuario in usuarios:
         print(
             f"ID: {usuario['id']} | "
             f"Nombre: {usuario['nombre']} | "
             f"Edad: {usuario['edad']}"
         )
-    print("---------------------------\n")
+    print("--- Fin del contenido ---\n")
     
 
 
@@ -188,7 +188,7 @@ def main() -> None:
     """Coordina las operaciones de gestión del fichero de usuarios."""
     fichero_origen = "datos_usuarios_orig.json"
     nombre_fichero = "datos_usuarios.json"
-    datos = cargar_json(nombre_fichero)
+    datos = cargar_json(fichero_origen)
 
     # Si el fichero falta o no es válido, no se continúa ni se sobrescribe.
     if datos is None:
@@ -210,7 +210,7 @@ def main() -> None:
     else:
         print("Usuario con ID 2 no encontrado.")
 
-    if guardar_json(nombre_fichero, datos):
+    if guardar_json(fichero_origen, datos):
         print("Operaciones completadas. Archivo actualizado.")
     
     mostrar_datos(datos)

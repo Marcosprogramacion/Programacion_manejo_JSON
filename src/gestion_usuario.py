@@ -89,7 +89,8 @@ def guardar_json(nombre_fichero: str, datos: dict[str, Any]) -> bool:
         return False
 
     try:
-        with open(nombre_fichero, "w", encoding="utf-8") as archivo:
+        ruta = Path(__file__).resolve().parent.parent / "assets" / nombre_fichero
+        with open(ruta, "w", encoding="utf-8") as archivo:
             archivo.write(contenido_json)
     except PermissionError:
         print(f"*ERROR* No tienes permisos para escribir en '{nombre_fichero}'.")
@@ -164,8 +165,22 @@ def eliminar_usuario(datos: dict[str, Any], id_usuario: int) -> bool:
 
     return False
 
-def mostrar_datos(nombre_fichero):
-    """Muestra el contenido del json"""
+def mostrar_datos(datos: dict[str, Any]):
+    """Muestra por consola el listado de usuarios contenido en `datos`."""
+    usuarios = datos.get("usuarios", [])
+    
+    if not usuarios:
+        print("No hay usuarios para mostrar.")
+        return
+    
+    print("\n--- Listado de usuarios ---")
+    for usuario in usuarios:
+        print(
+            f"ID: {usuario['id']} | "
+            f"Nombre: {usuario['nombre']} | "
+            f"Edad: {usuario['edad']}"
+        )
+    print("---------------------------\n")
     
 
 def main() -> None:
@@ -197,7 +212,7 @@ def main() -> None:
         print("Operaciones completadas. Archivo actualizado.")
         
     mostrar_json = mostrar_datos(datos)
-    print(mostrar_json)
+    
 
 
 if __name__ == "__main__":

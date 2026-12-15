@@ -1,5 +1,6 @@
 import json
 from typing import Any
+from pathlib import Path
 
 
 def validar_datos(datos: object) -> bool:
@@ -43,7 +44,8 @@ def cargar_json(nombre_fichero: str) -> dict[str, Any] | None:
         dict[str, Any] | None: Datos validados o `None` si no se pudieron cargar.
     """
     try:
-        with open(nombre_fichero, "r", encoding="utf-8") as archivo:
+        ruta = Path(__file__).resolve().parent.parent / "assets" / nombre_fichero
+        with open(ruta, "r", encoding="utf-8") as archivo:
             datos = json.load(archivo)
     except FileNotFoundError:
         print(f"*ERROR* El archivo '{nombre_fichero}' no existe.")
@@ -162,6 +164,9 @@ def eliminar_usuario(datos: dict[str, Any], id_usuario: int) -> bool:
 
     return False
 
+def mostrar_datos(nombre_fichero):
+    """Muestra el contenido del json"""
+    
 
 def main() -> None:
     """Coordina las operaciones de gestión del fichero de usuarios."""
@@ -190,6 +195,9 @@ def main() -> None:
 
     if guardar_json(nombre_fichero, datos):
         print("Operaciones completadas. Archivo actualizado.")
+        
+    mostrar_json = mostrar_datos(datos)
+    print(mostrar_json)
 
 
 if __name__ == "__main__":

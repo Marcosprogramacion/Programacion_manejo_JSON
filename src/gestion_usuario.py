@@ -166,7 +166,7 @@ def eliminar_usuario(datos: dict[str, Any], id_usuario: int) -> bool:
     return False
 
 def mostrar_datos(datos: dict[str, Any]):
-    """Muestra por consola el listado de usuarios contenido en `datos`."""
+    """Muestra por consola el listado de usuarios contenido en "datos"."""
     usuarios = datos.get("usuarios", [])
     
     if not usuarios:
@@ -182,14 +182,37 @@ def mostrar_datos(datos: dict[str, Any]):
         )
     print("---------------------------\n")
     
+def inicializar_datos(
+    fichero_origen: str = "datos_usuarios_orig.json",
+    fichero_destino: str = "datos_usuarios.json",
+) -> bool:
+    """Copia los datos desde el fichero original al fichero de trabajo.
+
+    Args:
+        fichero_origen (str): Nombre del fichero JSON base en `assets/`.
+        fichero_destino (str): Nombre del fichero JSON destino en `assets/`.
+
+    Returns:
+        bool: "True" si se inicializó correctamente; "False" en caso contrario.
+    """
+    datos_iniciales = cargar_json(fichero_origen)
+    if datos_iniciales is None:
+        return False
+
+    return guardar_json(fichero_destino, datos_iniciales)
 
 def main() -> None:
     """Coordina las operaciones de gestión del fichero de usuarios."""
+    fichero_origen = "datos_usuarios_orig.json"
     nombre_fichero = "datos_usuarios.json"
     datos = cargar_json(nombre_fichero)
 
     # Si el fichero falta o no es válido, no se continúa ni se sobrescribe.
     if datos is None:
+        return
+    
+    if not inicializar_datos(fichero_origen, nombre_fichero):
+        print("*ERROR* No se pudieron inicializar los datos.")
         return
 
     if actualizar_usuario(datos, id_usuario=1, nueva_edad=31):
@@ -210,10 +233,9 @@ def main() -> None:
 
     if guardar_json(nombre_fichero, datos):
         print("Operaciones completadas. Archivo actualizado.")
-        
-    mostrar_json = mostrar_datos(datos)
     
-
-
+    mostrar_datos(datos)
+    
+    
 if __name__ == "__main__":
     main()
